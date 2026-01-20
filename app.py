@@ -1,15 +1,14 @@
 import streamlit as st
 import google.generativeai as genai
 
-# --- PAGE CONFIGURATION (Pro Look) ---
+# --- PAGE CONFIGURATION ---
 st.set_page_config(
     page_title="India Creative Hub AI",
     page_icon="🇮🇳",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="wide"
 )
 
-# --- CUSTOM STYLES ---
+# --- STYLE ---
 st.markdown("""
 <style>
     .stButton>button {
@@ -22,58 +21,61 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- SIDEBAR (Settings) ---
+# --- SIDEBAR (API KEY) ---
 with st.sidebar:
-    st.title("⚙️ Control Panel")
-    # Secure API Key Input
+    st.title("⚙️ Settings")
     api_key = st.text_input("🔑 Google API Key yahan dalein:", type="password")
-    st.info("Ye key safe rahegi, kahin save nahi hogi.")
-    
-    st.divider()
-    
-    # Advanced Settings
-    language = st.selectbox("Language", ["Hinglish (India)", "Hindi", "English (Global)"])
-    tone = st.select_slider("Tone", options=["Funny", "Emotional", "Professional"])
+    st.info("Apni 'AIza...' wali key yahan paste karein.")
 
 # --- MAIN APP ---
 st.title("🚀 India Creative Hub AI")
-st.subheader("World's Best Viral Content Engine")
+st.subheader("Viral Content Generator (Pro Version)")
 
-# User Input
-topic = st.text_area("✍️ Topic likhiye:", height=100, placeholder="Eg: Students ke liye side business ideas...")
+topic = st.text_area("✍️ Topic likhiye:", height=100, placeholder="Eg: 2026 mein paise kaise kamaye...")
 
-# --- AI LOGIC ---
-def generate_viral_content(platform_prompt):
-    if not api_key:
-        st.error("⚠️ Pehle Sidebar mein API Key dalein!")
-        return None
-    try:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel('gemini-1.5-flash')
-        full_prompt = f"Act as a Viral Content Expert for {language}. Tone: {tone}. Topic: {topic}. {platform_prompt}"
-        return model.generate_content(full_prompt).text
-    except Exception as e:
-        st.error(f"Error: {e}")
-        return None
-
-# --- GENERATE BUTTON ---
+# --- MAGIC BUTTON ---
 if st.button("✨ GENERATE MAGIC ✨"):
-    if not topic:
-        st.warning("Kuch topic toh likho bhai!")
+    if not api_key:
+        st.error("❌ Pehle Sidebar (Left side) mein API Key dalo bhai!")
+    elif not topic:
+        st.warning("⚠️ Kuch topic toh likho!")
     else:
-        # Tabs for different platforms
-        tab1, tab2 = st.tabs(["🎥 Instagram Reel", "💼 LinkedIn Post"])
-        
-        with tab1:
-            with st.spinner("Writing Reel..."):
-                res = generate_viral_content("Create a viral Reel script with 3 hooks and a table for visual/audio.")
-                if res: st.markdown(res)
-        
-        with tab2:
-            with st.spinner("Writing Post..."):
-                res = generate_viral_content("Create a professional LinkedIn post with emojis.")
-                if res: st.markdown(res)
+        try:
+            # CONNECT TO GOOGLE
+            genai.configure(api_key=api_key)
+            
+            # YAHAN CHANGE KIYA HAI (Stable Model)
+            model = genai.GenerativeModel('gemini-pro')
+            
+            with st.spinner("🤖 AI Script likh raha hai..."):
+                
+                # REQUEST 1: REEL SCRIPT
+                st.header("🎥 Instagram Reel Script")
+                prompt_reel = f"""
+                Act as an Indian Content Creator.
+                Topic: {topic}
+                Write a Viral Reel Script in Hinglish.
+                Format:
+                1. 3 Catchy Hooks.
+                2. Script Table (Time | Visual | Audio).
+                3. Caption & Hashtags.
+                """
+                response = model.generate_content(prompt_reel)
+                st.markdown(response.text)
+                
+                st.divider()
+                
+                # REQUEST 2: LINKEDIN POST
+                st.header("💼 Professional Post")
+                prompt_post = f"Write a professional LinkedIn post about '{topic}' with emojis."
+                response_post = model.generate_content(prompt_post)
+                st.markdown(response_post.text)
+                
+                st.success("Badhai ho! Content ban gaya! 🎉")
+
+        except Exception as e:
+            st.error(f"Error aaya: {e}")
+            st.error("Check karein ki API Key sahi hai ya nahi.")
 
 st.markdown("---")
 st.write("Developed by Ritesh Sharma")
-      
